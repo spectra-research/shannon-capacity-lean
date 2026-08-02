@@ -1,0 +1,73 @@
+name: Lean Action CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v5
+
+      # ubuntu-latest ships with about 20 GB of toolchains this build does not
+      # need (Android SDK, .NET, CodeQL, Haskell).  Removing them keeps the
+      # runner from filling its root disk while Lean writes build artefacts.
+      - name: Free up disk space
+        run: |
+          sudo rm -rf /usr/share/dotnet
+          sudo rm -rf /usr/local/lib/android
+          sudo rm -rf /opt/ghc
+          sudo rm -rf /opt/hostedtoolcache/CodeQL
+          sudo rm -rf /opt/hostedtoolcache/Python
+          sudo rm -rf /opt/hostedtoolcache/Ruby
+          sudo rm -rf /opt/hostedtoolcache/PyPy
+          sudo docker image prune --all --force 2>/dev/null || true
+          df -h /
+
+      # The base data files are large and the bounds are checked by
+      # `native_decide`, so several Lean processes hold a lot of memory at once.
+      # On a 32-core machine the build peaks near 14 GB in total; the runner has
+      # 4 cores, so it runs fewer jobs at once and needs less, but the margin on
+      # a 16 GB runner is thin.  Replace the 4 GB swapfile with 10 GB on the
+      # secondary disk.  Without this the symptom is the runner "losing
+      # communication with the server" partway through.
+      - name: Expand swap space
+        run: |
+          sudo swapoff -a
+          sudo rm -f /swapfile
+          sudo fallocate -l 10G /mnt/swapfile
+          sudo chmod 600 /mnt/swapfile
+          sudo mkswap /mnt/swapfile
+          sudo swapon /mnt/swapfile
+          free -h
+
+      - uses: leanprover/lean-action@v1
+        with:
+          use-mathlib-cache: true
+
+      # The seven bounds are the point of the repository, so check that nothing
+      # is left unproved rather than only that the build succeeds.
+      - name: Check the bounds depend on no `sorry`
+        run: |
+          cat > axioms.lean <<'LEAN'
+          import ShannonBounds.Main
+          #print axioms ShannonBounds.shannonCapacity_cycleGraph_7_ge
+          #print axioms ShannonBounds.shannonCapacity_cycleGraph_11_ge
+          #print axioms ShannonBounds.shannonCapacity_cycleGraph_13_ge
+          #print axioms ShannonBounds.shannonCapacity_cycleGraph_15_ge
+          #print axioms ShannonBounds.shannonCapacity_cycleGraph_19_ge
+          #print axioms ShannonBounds.shannonCapacity_cycleGraph_21_ge
+          #print axioms ShannonBounds.shannonCapacity_cycleGraph_23_ge
+          LEAN
+          env LEAN_PATH="$(lake env printenv LEAN_PATH)" lean axioms.lean | tee axioms.out
+          if grep -q sorryAx axioms.out; then
+            echo "::error::a bound depends on sorryAx"
+            exit 1
+          fi
+          echo "no bound depends on sorryAx"

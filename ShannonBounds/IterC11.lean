@@ -1,0 +1,267 @@
+/-
+Copyright (c) 2026 Pjotr Buys, Sven Polak, Jeroen Zuiddam. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Pjotr Buys, Sven Polak, Jeroen Zuiddam
+-/
+/-
+# The lift trees over the base system: balanced (power 192) and optimal (power 174)
+
+`base` is the rich port system on `C11^(box 3)` built in `BaseC11.lean`; `Q(k+1)` is
+`liftRPS Qk Qk`.  So `Qk` lives on the `2^k`-fold strong product of `C11^(box 3)`,
+i.e. on `C11^(box (3 * 2^k))` up to the canonical reassociation of coordinates.
+
+The balanced tree comes first; the dynamic-programming optimum -- 58 leaves at
+power 174, rate 5.294502522149 against the balanced 5.294494655028 -- is built
+below it, sharing `Q1`, `Q2` and `Q3` with the balanced chain.
+
+Every parameter below is obtained from `liftRPS_N/d/L/eta` and numeral arithmetic;
+no `Finset` is ever evaluated at these sizes.
+
+| power | N | d | L | eta |
+|---|---|---|---|---|
+| 3 | 148 | 3 | 148 | 142 |
+| 6 | 21913 | 852 | 21904 | 20200 |
+| 12 | 480890137 | 34420800 | 479785216 | 410943616 |
+| 24 | 232364050807005169 | 28290016035225600 | 230193853492166656 | 173613821421715456 |
+| 48 | 54670587281041030961826718641012961 | 9823075583914248051120151933747200 | 52989210185573086967759153278222336 | 33343059017744590865518849410727936 |
+| 96 | 3052333338993529959145774479667913158120145615077302351205635117827521 | 655062777860437361973520491810795130291904386157206585454392403558400 | 2807856396090842585803076611707325671720369725079625543490484249296896 | 1497730840369967861856035628085735411136560952765212372581699442180096 |
+| 192 | 9425550564588300328751676683351518151960657650132594205366652671355651621520890088628177598871610283300727982268577661321394254318163565441 | 1962215449559996856444972295544334993293399042109111942788696128039923334513002308127985074417427040387060015818836318675508697448107212800 | 7884057541068254687160947296716235071156074411282374677250705482299073910379199206348368939237400067576259828354200223237395624270355234816 | 3959626641948260974271002705627565084569276327064150791673313226219227241353194590092398790402545986802139796716527585886378229374140809216 |
+-/
+import ShannonBounds.BaseC11
+
+namespace ShannonBounds
+namespace IterC11
+
+open BaseC11
+
+/- The vertex type of `G192` is a 64-leaf binary tree of `Prod`s, so the `DecidableEq`
+and `Fintype` instance *terms* are large: the default `synthInstance.maxSize` of 128
+is exceeded from the sixth level on (five levels, as in the `C7` development, still
+fit).  They are the ordinary structural instances, merely big. -/
+set_option synthInstance.maxSize 8000
+set_option synthInstance.maxHeartbeats 4000000
+set_option maxHeartbeats 4000000
+
+abbrev G6 := strongProd G3 G3
+abbrev G12 := strongProd G6 G6
+abbrev G24 := strongProd G12 G12
+abbrev G48 := strongProd G24 G24
+abbrev G96 := strongProd G48 G48
+abbrev G192 := strongProd G96 G96
+
+abbrev Q1 : RichPortSystem G6 := liftRPS base base
+abbrev Q2 : RichPortSystem G12 := liftRPS Q1 Q1
+abbrev Q3 : RichPortSystem G24 := liftRPS Q2 Q2
+abbrev Q4 : RichPortSystem G48 := liftRPS Q3 Q3
+abbrev Q5 : RichPortSystem G96 := liftRPS Q4 Q4
+abbrev Q6 : RichPortSystem G192 := liftRPS Q5 Q5
+
+theorem N1 : Q1.N = 21913 := by
+  rw [liftRPS_N, base_N, base_d, base_L]
+
+theorem d1 : Q1.d = 852 := by
+  rw [liftRPS_d, base_eta, base_d]
+
+theorem L1 : Q1.L = 21904 := by
+  rw [liftRPS_L, base_L]
+
+theorem eta1 : Q1.eta = 20200 := by
+  rw [liftRPS_eta, base_eta, base_L]
+
+theorem N2 : Q2.N = 480890137 := by
+  rw [liftRPS_N, N1, d1, L1]
+
+theorem d2 : Q2.d = 34420800 := by
+  rw [liftRPS_d, eta1, d1]
+
+theorem L2 : Q2.L = 479785216 := by
+  rw [liftRPS_L, L1]
+
+theorem eta2 : Q2.eta = 410943616 := by
+  rw [liftRPS_eta, eta1, L1]
+
+theorem N3 : Q3.N = 232364050807005169 := by
+  rw [liftRPS_N, N2, d2, L2]
+
+theorem d3 : Q3.d = 28290016035225600 := by
+  rw [liftRPS_d, eta2, d2]
+
+theorem L3 : Q3.L = 230193853492166656 := by
+  rw [liftRPS_L, L2]
+
+theorem eta3 : Q3.eta = 173613821421715456 := by
+  rw [liftRPS_eta, eta2, L2]
+
+theorem N4 : Q4.N = 54670587281041030961826718641012961 := by
+  rw [liftRPS_N, N3, d3, L3]
+
+theorem d4 : Q4.d = 9823075583914248051120151933747200 := by
+  rw [liftRPS_d, eta3, d3]
+
+theorem L4 : Q4.L = 52989210185573086967759153278222336 := by
+  rw [liftRPS_L, L3]
+
+theorem eta4 : Q4.eta = 33343059017744590865518849410727936 := by
+  rw [liftRPS_eta, eta3, L3]
+
+theorem N5 : Q5.N = 3052333338993529959145774479667913158120145615077302351205635117827521 := by
+  rw [liftRPS_N, N4, d4, L4]
+
+theorem d5 : Q5.d = 655062777860437361973520491810795130291904386157206585454392403558400 := by
+  rw [liftRPS_d, eta4, d4]
+
+theorem L5 : Q5.L = 2807856396090842585803076611707325671720369725079625543490484249296896 := by
+  rw [liftRPS_L, L4]
+
+theorem eta5 : Q5.eta = 1497730840369967861856035628085735411136560952765212372581699442180096 := by
+  rw [liftRPS_eta, eta4, L4]
+
+theorem N6 : Q6.N = 9425550564588300328751676683351518151960657650132594205366652671355651621520890088628177598871610283300727982268577661321394254318163565441 := by
+  rw [liftRPS_N, N5, d5, L5]
+
+theorem d6 : Q6.d = 1962215449559996856444972295544334993293399042109111942788696128039923334513002308127985074417427040387060015818836318675508697448107212800 := by
+  rw [liftRPS_d, eta5, d5]
+
+theorem L6 : Q6.L = 7884057541068254687160947296716235071156074411282374677250705482299073910379199206348368939237400067576259828354200223237395624270355234816 := by
+  rw [liftRPS_L, L5]
+
+theorem eta6 : Q6.eta = 3959626641948260974271002705627565084569276327064150791673313226219227241353194590092398790402545986802139796716527585886378229374140809216 := by
+  rw [liftRPS_eta, eta5, L5]
+
+/-- `C11^(box 192)`, presented as the six-fold doubling of `C11^(box 3)`, has an
+independent set of the stated size. -/
+theorem alpha_G192_ge :
+    (9425550564588300328751676683351518151960657650132594205366652671355651621520890088628177598871610283300727982268577661321394254318163565441 : ℕ) ≤ G192.indepNum :=
+  le_trans (le_of_eq N6.symm) (SimpleGraph.IsIndepSet.card_le_indepNum Q6.hI)
+
+
+/-! ### The optimal tree: a 29-leaf seed at power 87, then one self-lift
+
+The balanced tree above is convenient but not optimal.  In the coordinates
+`(a, d, b, eta) = (N - d, d, L - eta, eta)` the lift is bilinear with nonnegative
+coefficients, so componentwise dominance is preserved and a Pareto search over
+*all* lift trees is exhaustive rather than heuristic.  That search puts the maximum
+of `N ^ (1 / P)` at `P = 174`, on a 58-leaf tree which factors as
+
+    58 = 29 * 2 :   a 29-leaf seed at power 87, followed by one self-lift,
+
+the seed being
+
+    (((B*(B*B)) * ((B*B)*(B*B))) * ((B*(B*B)) * ((B*B)*(B*B))))
+  * (((B*(B*B)) * ((B*B)*(B*B))) * (((B*B)*(B*B)) * ((B*B)*(B*B))))
+
+i.e. `W87 = W42 * W45` with `W42 = W21 * W21`, `W45 = W21 * Q3`,
+`W21 = W9 * Q2` and `W9 = base * Q1`.  The balanced chain already supplies
+`Q1` (power 6), `Q2` (power 12) and `Q3` (power 24), so only five further lift
+nodes are needed to express all 28.
+
+| power | N | d | L | eta |
+|---|---|---|---|---|
+| 9 | 3245653 | 181584 | 3241792 | 2878624 |
+| 21 | 1566719247687997 | 173705326546944 | 1555363874947072 | 1207953221853184 |
+| 42 | 2480837764086774453666568644745 | 419655817710880835662503739392 | 2419156783490371026650801373184 | 1579845148068609355325793894400 |
+| 45 | 368265138833331738564760907488621 | 64330661559150906730052912676864 | 358035203956574911944318603231232 | 229373880838273098484212777877504 |
+| 87 | 932341770021657459285163197735343854522884916088515713766541141 | 197890567060971998317506723577638345804884894058852944254599168 | 866143292379906726219040768719068241182768581414114645076082688 | 470362158257962729584027321563791549572998793296408756566884352 |
+| 174 | 882221744100632005674769618013933735011419532711315494280102505401018850276155712572128940587489665742428394773529899847139897 | 186160468443381795088348351206828490097693864896528872278364703511099108765782326337824073692686647118777623665151160742838272 | 750204202934704589144934489627557977838534022478070850767846042052187623330173891988572800536663095115341391669320095413305344 | 377883266047940998968237787213900997643146292685013106211116635029989405798609239312924653151289800877786144339017773927628800 |
+
+The rate rises from `5.294494655027906` (balanced, power 192) to
+`5.294502522149606` (power 174).
+-/
+
+abbrev G9 := strongProd G3 G6
+abbrev G21 := strongProd G9 G12
+abbrev G42 := strongProd G21 G21
+abbrev G45 := strongProd G21 G24
+abbrev G87 := strongProd G42 G45
+abbrev G174 := strongProd G87 G87
+
+/-- `B * (B * B)` at power 9. -/
+abbrev W9 : RichPortSystem G9 := liftRPS base Q1
+/-- `(B * (B * B)) * ((B * B) * (B * B))` at power 21. -/
+abbrev W21 : RichPortSystem G21 := liftRPS W9 Q2
+abbrev W42 : RichPortSystem G42 := liftRPS W21 W21
+abbrev W45 : RichPortSystem G45 := liftRPS W21 Q3
+/-- The 29-leaf seed at power 87. -/
+abbrev W87 : RichPortSystem G87 := liftRPS W42 W45
+abbrev W174 : RichPortSystem G174 := liftRPS W87 W87
+
+theorem W9N : W9.N = 3245653 := by
+  rw [liftRPS_N, base_N, base_d, base_L, N1, d1, L1]
+
+theorem W9d : W9.d = 181584 := by
+  rw [liftRPS_d, base_eta, d1, base_d, eta1]
+
+theorem W9L : W9.L = 3241792 := by
+  rw [liftRPS_L, base_L, L1]
+
+theorem W9eta : W9.eta = 2878624 := by
+  rw [liftRPS_eta, base_eta, eta1, base_L, L1]
+
+theorem W21N : W21.N = 1566719247687997 := by
+  rw [liftRPS_N, W9N, W9d, W9L, N2, d2, L2]
+
+theorem W21d : W21.d = 173705326546944 := by
+  rw [liftRPS_d, W9eta, d2, W9d, eta2]
+
+theorem W21L : W21.L = 1555363874947072 := by
+  rw [liftRPS_L, W9L, L2]
+
+theorem W21eta : W21.eta = 1207953221853184 := by
+  rw [liftRPS_eta, W9eta, eta2, W9L, L2]
+
+theorem W42N : W42.N = 2480837764086774453666568644745 := by
+  rw [liftRPS_N, W21N, W21d, W21L]
+
+theorem W42d : W42.d = 419655817710880835662503739392 := by
+  rw [liftRPS_d, W21eta, W21d]
+
+theorem W42L : W42.L = 2419156783490371026650801373184 := by
+  rw [liftRPS_L, W21L]
+
+theorem W42eta : W42.eta = 1579845148068609355325793894400 := by
+  rw [liftRPS_eta, W21eta, W21L]
+
+theorem W45N : W45.N = 368265138833331738564760907488621 := by
+  rw [liftRPS_N, W21N, W21d, W21L, N3, d3, L3]
+
+theorem W45d : W45.d = 64330661559150906730052912676864 := by
+  rw [liftRPS_d, W21eta, d3, W21d, eta3]
+
+theorem W45L : W45.L = 358035203956574911944318603231232 := by
+  rw [liftRPS_L, W21L, L3]
+
+theorem W45eta : W45.eta = 229373880838273098484212777877504 := by
+  rw [liftRPS_eta, W21eta, eta3, W21L, L3]
+
+theorem W87N : W87.N = 932341770021657459285163197735343854522884916088515713766541141 := by
+  rw [liftRPS_N, W42N, W42d, W42L, W45N, W45d, W45L]
+
+theorem W87d : W87.d = 197890567060971998317506723577638345804884894058852944254599168 := by
+  rw [liftRPS_d, W42eta, W45d, W42d, W45eta]
+
+theorem W87L : W87.L = 866143292379906726219040768719068241182768581414114645076082688 := by
+  rw [liftRPS_L, W42L, W45L]
+
+theorem W87eta : W87.eta = 470362158257962729584027321563791549572998793296408756566884352 := by
+  rw [liftRPS_eta, W42eta, W45eta, W42L, W45L]
+
+theorem W174N : W174.N = 882221744100632005674769618013933735011419532711315494280102505401018850276155712572128940587489665742428394773529899847139897 := by
+  rw [liftRPS_N, W87N, W87d, W87L]
+
+theorem W174d : W174.d = 186160468443381795088348351206828490097693864896528872278364703511099108765782326337824073692686647118777623665151160742838272 := by
+  rw [liftRPS_d, W87eta, W87d]
+
+theorem W174L : W174.L = 750204202934704589144934489627557977838534022478070850767846042052187623330173891988572800536663095115341391669320095413305344 := by
+  rw [liftRPS_L, W87L]
+
+theorem W174eta : W174.eta = 377883266047940998968237787213900997643146292685013106211116635029989405798609239312924653151289800877786144339017773927628800 := by
+  rw [liftRPS_eta, W87eta, W87L]
+
+/-- `C11^(box 174)`, presented as the 58-leaf lift tree over `C11^(box 3)`, has an
+independent set of the stated size. -/
+theorem alpha_G174_ge :
+    (882221744100632005674769618013933735011419532711315494280102505401018850276155712572128940587489665742428394773529899847139897 : ℕ) ≤ G174.indepNum :=
+  le_trans (le_of_eq W174N.symm) (SimpleGraph.IsIndepSet.card_le_indepNum W174.hI)
+
+end IterC11
+end ShannonBounds
