@@ -7,7 +7,7 @@ each improving on the previously best known value.
 [Sven Polak](https://sites.google.com/site/svenpolak/) (Tilburg University),
 [Jeroen Zuiddam](https://staff.fnwi.uva.nl/j.zuiddam/) (University of Amsterdam).
 
-Paper: arXiv link to follow.
+Paper: [arXiv:2607.29681](https://arxiv.org/abs/2607.29681).
 
 Our results build on methods of Gao ([arXiv:2607.27869](https://arxiv.org/abs/2607.27869))
 and of Itty, Rosin, Carstensen and Reichman ([arXiv:2607.21517](https://arxiv.org/abs/2607.21517)).
