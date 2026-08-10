@@ -6,14 +6,11 @@ Authors: Pjotr Buys, Sven Polak, Jeroen Zuiddam
 /-
 # `K`-cosets as the unit of data
 
-`Fib s` is the `sigma`-fibre over the syndrome `s` -- equivalently, by
-`exists_ker_shift`, the `K`-orbit of any word with that syndrome.  `Pre Sr` is the union
-of the fibres over a list of syndromes: a `K`-invariant subset of `C13^(box 6)` presented
-by `169` times less data than the subset itself.
-
-`I` and `X` are `Pre Sraw` and `Pre SXraw`, so their cardinalities are `169 * 370 = 62530`
-by counting *cosets*, and their independence is `370 * 482` mask lookups by
-`indep_of_syn_gen` -- no scan over 62530 words anywhere.
+`Fib s` is the `sigma`-fibre over the syndrome `s` -- equivalently, by `exists_ker_shift`,
+the `K`-orbit of any word with that syndrome -- and `Pre Sr` is the union of the fibres
+over a list of syndromes, a `K`-invariant subset of `C13^(box 6)`.  `I` and `X` are
+`Pre Sraw` and `Pre SXraw`; this file computes their cardinalities (`169 * 370 = 62530`)
+by counting cosets and proves them independent via `indep_of_syn_gen`.
 -/
 import ShannonBounds.BaseC13Data
 
@@ -139,8 +136,7 @@ theorem isIndepSet_X : G6.IsIndepSet (Xset : Set Code) :=
 
 `kerList` is `{a*g1 + b*g2}` in closed form.  Its 169 elements are distinct and all lie in
 `ker sigma`, and `ker sigma = Fib 0` has exactly 169 elements -- so the span is all of
-`ker sigma`.  This is the only place the *generators* are used; everywhere else `K` enters
-through `syn`. -/
+`ker sigma`.  `ker_span_eq` records that equality. -/
 
 theorem kerBoundCheck : kerList.all (fun u => u < 4826809) = true := by native_decide
 
@@ -164,10 +160,6 @@ theorem ker_span_eq : (kerList.map toCode).toFinset = Fib 0 := by
       have hv := congrArg Fin.val hab
       rwa [toCode_val (hb a ha), toCode_val (hb b hb')] at hv
     rw [List.toFinset_card_of_nodup hnd, List.length_map, kerListLen]
-
-/-- **`|K| = 169`.** -/
-theorem ker_card : (kerList.map toCode).toFinset.card = 169 := by
-  rw [ker_span_eq, card_Fib]
 
 end BaseC13
 end ShannonBounds

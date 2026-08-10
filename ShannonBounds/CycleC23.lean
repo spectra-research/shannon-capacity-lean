@@ -6,7 +6,7 @@ Authors: Pjotr Buys, Sven Polak, Jeroen Zuiddam
 /-
 # `G4` really is `C23^(box 4)`
 -/
-import ShannonBounds.BaseC23
+import ShannonBounds.BaseC23Data
 import ShannonBounds.Defs
 
 namespace ShannonBounds

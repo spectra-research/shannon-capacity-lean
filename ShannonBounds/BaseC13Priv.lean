@@ -8,7 +8,7 @@ Authors: Pjotr Buys, Sven Polak, Jeroen Zuiddam
 
 `privCheck` says: of the 729 cyclic neighbours of each of the **six** representative
 alternatives, the only one whose syndrome the mask accepts is that representative's own
-parent.  `6 * 729` lookups, where the word-level certificate needed `1014 * 729`.
+parent.  `6 * 729` lookups.
 
 The descent is `port_descent` plus `wconfN_tadd`: a port `r` is `p.1 + t` with `t` in `K`,
 so its alternative is `p.2 + t`; translating a conflicting `I`-word `w` back by `t` keeps

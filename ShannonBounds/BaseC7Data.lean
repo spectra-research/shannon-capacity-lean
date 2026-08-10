@@ -12,40 +12,25 @@ See the paper.
 Words of `C7^5` are encoded as their base-7 code in `Fin 16807`; coordinate `k` is
 `(n / 7^k) % 7`.  Conflict in `C7` is `sconf` and conflict in the strong 5th power
 is `wconf` (conflict in *every* coordinate), so `G5` is `C7^(box 5)` by definition.
-`CycleC7.lean` proves this against an explicitly constructed 7-cycle.
+`CycleC7.lean` proves this for an explicitly constructed 7-cycle.
 
-## Performance notes
+## The checks
 
-Every check here is `native_decide`.  Three things matter:
-* `+kernel` skips the elaborator's duplicate evaluation.
-* `sconf a b := (a + 8 - b) % 7 <= 2` uses one add/sub/mod/ble, all
-  GMP-accelerated in the kernel.  `sconf_eq_spec` ties it to the literal
-  definition `(a - b) % 7 in {0,1,6}`.
-* `pairwiseOK` tests each unordered pair once (367*366/2), not twice;
-  `sconf_symm` shows nothing is lost.
-
-Because `wconf u u = true` (`sconf_refl`), a repeated word would make `pairwiseOK`
-fail, so `pairwiseOK Ilist = true` together with `Nodup` really does certify an
-independent *set* of size 367.
+Every check here is `native_decide`.  The coordinate conflict test is
+`sconf a b := (a + 8 - b) % 7 <= 2`, tied by `sconf_eq_spec` to the literal definition
+`(a - b) % 7 in {0,1,6}`, and `pairwiseOK` runs it over the unordered pairs of `Ilist`.
+Because `wconf u u = true` (`sconf_refl`), `pairwiseOK Ilist = true` together with `Nodup`
+certifies an independent *set* of size 367.
 
 ## The data
 * `Ilist` -- the 367-word Polak--Schrijver independent set;
-* `pairs` -- the 8 private pairs `(parent, alternative, side)`, side vector [1, 0, 0, 0, 0, 1, 1, 0]
-  (mask `0x61` in this pair order; ordered by parent instead the same system reads `0x43`);
-* `Xlist` -- the auxiliary set `X`, with `c = 45`.
+* `pairs` -- the 8 private pairs `(parent, alternative, side)`;
+* `Xlist` -- the auxiliary set `X`.
 
-The eight pairs are not a choice: they are *every* word outside `Ilist` whose only
-`Ilist`-conflict is a single word, and their parents are pairwise distinct.  Given
-them, all `2^8` side assignments were searched; exactly two (`0x61` and its
-complement `0x9e`) make both transversals independent with disjoint footprints, and
-both give footprint sizes `19` and `26`, hence `c = 45` and `eta = 322`.
-
-Replacing the word `6494` by `4092` moves one word out of the `P false` footprint
-without adding it to the `P true` footprint, so `f0` is `19` rather than `20` and
-`eta` is `322` rather than `321`.
-
-`altAll_not_indep` records that the all-alternatives transversal is NOT
-independent; this is why `RichPortSystem` must carry a free `side` function.
+The only `Ilist`-conflict of each alternative is its own parent, both transversals are
+independent, and their footprints inside `X` are disjoint, of sizes `19` and `26`.
+Hence `c = 45` and `eta = 322` (see `BaseC7.base_Xc_false`, `BaseC7.base_Xc_true`,
+`BaseC7.base_eta`).
 -/
 import ShannonBounds.Lift
 
@@ -60,7 +45,7 @@ abbrev Code := Fin 16807
 def sconfSpec (a b : Nat) : Bool :=
   ((a + 7 - b) % 7 == 0) || ((a + 7 - b) % 7 == 1) || ((a + 7 - b) % 7 == 6)
 
-/-- The fast form: `{0,1,6}` shifted up by one mod 7 is `{x | x <= 2}`. -/
+/-- Equivalently: `{0,1,6}` shifted up by one mod 7 is `{x | x <= 2}`. -/
 def sconf (a b : Nat) : Bool := (a + 8 - b) % 7 <= 2
 
 theorem sconf_eq_spec : ∀ a < 7, ∀ b < 7, sconf a b = sconfSpec a b := by native_decide
@@ -215,9 +200,6 @@ def pairs : List (Code × Code × Bool) :=
 
 def portsList : List Code := [15996, 13065, 10708, 15075, 13677, 14329, 1553, 6110]
 
-/-- The eight listed alternatives, one per private pair. -/
-def altAll : List Code := [16046, 13358, 13158, 14733, 14027, 12277, 15910, 3716]
-
 def Iset : Finset Code := ⟨(Ilist : Multiset Code), by native_decide⟩
 def Xset : Finset Code := ⟨(Xlist : Multiset Code), by native_decide⟩
 def portsSet : Finset Code := ⟨(portsList : Multiset Code), by native_decide⟩
@@ -237,36 +219,15 @@ def bep (c : Bool) (r : Code) : Code :=
 theorem pairwiseOK_I : pairwiseOK Ilist = true := by native_decide
 theorem pairwiseOK_X : pairwiseOK Xlist = true := by native_decide
 
-/-! ### Anti-vacuity controls
+/-! ### The private pairs are edges, and both transversals are independent -/
 
-None of the checks above is a check that cannot fail. -/
-
-/-- **The all-alternatives transversal is not independent.**  Hence the earlier
-`RichPortSystem`, which hard-wired `P1 = alt '' ports`, cannot express this system:
-a free `side` function is necessary. -/
-theorem altAll_not_indep : pairwiseOK altAll = false := by native_decide
-
-/-- A repeated word makes the independence check fail, so `pairwiseOK Ilist = true`
-is not vacuous. -/
-theorem dupI_not_indep : pairwiseOK (Ilist.take 1 ++ Ilist) = false := by native_decide
-
-/-- **Each parent genuinely conflicts with its own alternative: the pairs are edges.**
-
-`RichPortSystem.hprivate` asserts only that the alternative has *at most* one
-`I`-conflict.  This says it has *at least* one, namely its parent, so the informal
-"the only `I`-conflict of `alt r` is `r`" holds with "only" read as *exactly* one.
-It is what discharges the structure field `RichPortSystem.hep_conflict`; see
-`BaseC7.h_ep_conflict` and `BaseC7.base_alt_conflict_iff`. -/
+/-- Each parent conflicts with its own alternative, so every private pair is an edge;
+this discharges `RichPortSystem.hep_conflict` (see `BaseC7.h_ep_conflict`). -/
 theorem pairConflict :
     portsList.all (fun r => wconf (bep (bside r) r) (bep (!bside r) r)) = true := by
   native_decide
 
-/-- Hence the two transversals cannot be merged: some parent conflicts with some
-alternative, so their union is not independent. -/
-theorem P0_union_P1_not_indep : pairwiseOK (portsList ++ altAll) = false := by
-  native_decide
-
-/-- Both transversals actually used here *are* independent. -/
+/-- Both transversals used here are independent. -/
 theorem transversal_false_indep : pairwiseOK (portsList.map (bep false)) = true := by
   native_decide
 

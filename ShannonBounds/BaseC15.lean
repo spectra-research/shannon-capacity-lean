@@ -9,8 +9,8 @@ Authors: Pjotr Buys, Sven Polak, Jeroen Zuiddam
 Every finite certificate is a fold over a literal `List`; no `decide` is applied to
 a `Finset` quantifier or a bounded existential over `Code = Fin 50625`.
 
-Privacy is checked in the *neighbour* direction (`3 * 81` mask lookups) rather
-than by scanning `Iraw` for each alternative (`3 * 2842` conflict tests).
+Privacy is checked in the *neighbour* direction, by mask lookup over the cyclic
+neighbours of each alternative.
 -/
 import ShannonBounds.BaseC15Data
 
@@ -192,7 +192,7 @@ theorem h_P_indep : ∀ c : Bool, ∀ r ∈ portsSet, ∀ s ∈ portsSet, r ≠ 
       simp at h
 
 /-- **Privacy, in the neighbour direction.**  For each port the alternative has 81
-neighbours; the only one the mask accepts is the parent itself.  `1 * 81` lookups. -/
+neighbours; the only one the mask accepts is the parent itself.  `3 * 81` lookups. -/
 theorem privCheck :
     portsRaw.all (fun r => (nb (bepN (!bsideN r) r)).all
       (fun w => !(memb maskI w) || (w == r))) = true := by native_decide
@@ -310,19 +310,19 @@ theorem base_L : base.L = 2842 := by
 
 lemma Xlist_nodup : Xlist.Nodup := nodup_map_toCode Xbound (ssorted_nodup XsortCheck)
 
-def XcFast (c : Bool) : Finset Code :=
+def Xc (c : Bool) : Finset Code :=
   ⟨((Xraw.filter (fpBN c)).map toCode : Multiset Code),
     nodup_map_toCode (fun u hu => Xbound u (List.mem_of_mem_filter hu))
       (List.Nodup.filter _ (ssorted_nodup XsortCheck))⟩
 
-lemma mem_XcFast {c : Bool} {x : Code} :
-    x ∈ XcFast c ↔ x.val ∈ Xraw ∧ fpBN c x.val = true := by
-  rw [XcFast, Finset.mem_mk, Multiset.mem_coe,
+lemma mem_Xc {c : Bool} {x : Code} :
+    x ∈ Xc c ↔ x.val ∈ Xraw ∧ fpBN c x.val = true := by
+  rw [Xc, Finset.mem_mk, Multiset.mem_coe,
     mem_map_toCode (fun u hu => Xbound u (List.mem_of_mem_filter hu)) x, List.mem_filter]
 
-lemma Xc_eq (c : Bool) : base.Xc c = XcFast c := by
+lemma Xc_eq (c : Bool) : base.Xc c = Xc c := by
   ext x
-  rw [RichPortSystem.mem_Xc, mem_XcFast]
+  rw [RichPortSystem.mem_Xc, mem_Xc]
   change (x ∈ Xset ∧ ∃ r ∈ portsSet, conflict G4 x (bep c r)) ↔ _
   rw [mem_Xset, fpB_iff]
   exact Iff.rfl

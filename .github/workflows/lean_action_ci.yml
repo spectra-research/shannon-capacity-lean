@@ -15,9 +15,9 @@ jobs:
     steps:
       - uses: actions/checkout@v5
 
-      # ubuntu-latest ships with about 20 GB of toolchains this build does not
-      # need (Android SDK, .NET, CodeQL, Haskell).  Removing them keeps the
-      # runner from filling its root disk while Lean writes build artefacts.
+      # Remove preinstalled toolchains that are unrelated to a Lean build
+      # (Android SDK, .NET, CodeQL, Haskell, Python, Ruby, PyPy, Docker images),
+      # so that the root disk has room for the Lean build artefacts.
       - name: Free up disk space
         run: |
           sudo rm -rf /usr/share/dotnet
@@ -31,12 +31,9 @@ jobs:
           df -h /
 
       # The base data files are large and the bounds are checked by
-      # `native_decide`, so several Lean processes hold a lot of memory at once.
-      # On a 32-core machine the build peaks near 14 GB in total; the runner has
-      # 4 cores, so it runs fewer jobs at once and needs less, but the margin on
-      # a 16 GB runner is thin.  Replace the 4 GB swapfile with 10 GB on the
-      # secondary disk.  Without this the symptom is the runner "losing
-      # communication with the server" partway through.
+      # `native_decide`, so several Lean processes hold a lot of memory at once
+      # and the runner's default swapfile is too small for the build.  Replace
+      # it with a 10 GB swapfile on the secondary disk.
       - name: Expand swap space
         run: |
           sudo swapoff -a
@@ -52,7 +49,8 @@ jobs:
           use-mathlib-cache: true
 
       # The seven bounds are the point of the repository, so check that nothing
-      # is left unproved rather than only that the build succeeds.
+      # is left unproved rather than only that the build succeeds.  `Main`
+      # imports every certificate, so this covers all of them.
       - name: Check the bounds depend on no `sorry`
         run: |
           cat > axioms.lean <<'LEAN'

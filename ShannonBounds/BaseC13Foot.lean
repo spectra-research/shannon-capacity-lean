@@ -13,10 +13,10 @@ syndromes, and:
 
 * `|X_c| = 169 * 6 = 1014`, by counting cosets;
 * the two footprints are disjoint iff `SF0raw` and `SF1raw` are -- a `6 * 6` check
-  (`sepCheck`) in place of a `1014 * 1014` scan.
+  (`sepCheck`).
 
-Both inclusions are needed for the cardinality.  `X_c subset sigma^{-1}(SF c)` is
-`fp0Check`/`fp1Check`, `6 * 729` mask lookups.  The reverse needs one witness per class
+Both inclusions are used for the cardinality.  `X_c subset sigma^{-1}(SF c)` is
+`fp0Check`/`fp1Check`, `6 * 729` mask lookups.  The reverse uses one witness per class
 (`wit0`, `wit1`): if a single word of a coset is in the footprint then, by equivariance,
 all 169 are.
 -/

@@ -4,7 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pjotr Buys, Sven Polak, Jeroen Zuiddam
 -/
 /-
-# Splitting a strong power, and flattening the doubling tree
+# Splitting a strong power
 
 The lift produces nested strong *products*; the Shannon-capacity machinery wants a
 strong *power* `strongPower G n` on `Fin n → V`.  The bridge is the reindexing
@@ -16,8 +16,8 @@ which is `strongPower_add_iso` below.  On vertices it is
 `Fin.castAdd`/`Fin.natAdd`; on edges both sides say "conflict in every coordinate,
 and not everywhere equal", so the transport is a `Fin.addCases` split.
 
-Since `5 + 5 = 10`, `10 + 10 = 20`, ..., `80 + 80 = 160`, the doubling tree needs no
-reassociation at all: each level is a single application of this lemma.
+`strongProd_congr` is the matching congruence for the strong product: isomorphic factors
+give isomorphic strong products.
 -/
 import ShannonBounds.Lift
 import ShannonBounds.Defs

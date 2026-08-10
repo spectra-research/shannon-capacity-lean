@@ -7,7 +7,7 @@ Authors: Pjotr Buys, Sven Polak, Jeroen Zuiddam
 # `G5` really is `C7^(box 5)`
 
 `BaseC7.G5` is defined by a `Bool`-valued conflict test on base-7 codes, chosen so
-that the kernel can evaluate it.  This file exhibits the 7-cycle `Cyc7` explicitly
+that `native_decide` can evaluate it.  This file exhibits the 7-cycle `Cyc7` explicitly
 and proves that the test is exactly conflict in `C7`, coordinatewise, so that `G5`
 is the strong 5th power of the 7-cycle.
 -/
@@ -65,15 +65,5 @@ lemma adj_G5_iff_coords (u v : Code) :
 
 end BaseC7
 
-/-- **The lift's product is the standard strong product.**  `ShannonBounds.strongProd` was
-defined independently (to keep `Lift.lean` free of the dependency), but it is
-*definitionally* `ShannonBounds.strongProduct`, i.e. `⊠`.  So the graph in
-`IterC7.alpha_G160_ge` is literally the five-fold `⊠`-doubling of `C7^(box 5)`, and
-the remaining reassociation to `strongPower (cycleGraph 7) 160` can be done with the
-existing `strongProduct_assoc_iso` / `independenceNumber_iso` machinery. -/
-lemma strongProd_eq_strongProduct {V₁ V₂ : Type*} [Fintype V₁] [Fintype V₂]
-    [DecidableEq V₁] [DecidableEq V₂] (G₁ : SimpleGraph V₁) (G₂ : SimpleGraph V₂)
-    [DecidableRel G₁.Adj] [DecidableRel G₂.Adj] :
-    strongProd G₁ G₂ = ShannonBounds.strongProduct G₁ G₂ := rfl
 
 end ShannonBounds

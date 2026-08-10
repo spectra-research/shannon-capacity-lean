@@ -6,13 +6,11 @@ Authors: Pjotr Buys, Sven Polak, Jeroen Zuiddam
 /-
 # Independence of the two transversals
 
-Neither transversal needs a `1014^2` scan.
-
 * `P_0` is the port set itself (every side is `false`), and `ports subset I` with `I`
-  independent, so `P_0` is independent for free.
-* `P_1 = sigma^{-1}(S_A)` is a union of six `K`-cosets, so it is independent as soon as no
+  independent, so `P_0` is independent.
+* `P_1 = sigma^{-1}(S_A)` is a union of six `K`-cosets, and is independent because no
   `Delta`-translate of one of the six alternative cosets is again one of them:
-  `6 * 482` checks (`SAindCheck`), by exactly the same argument that makes `I` independent.
+  `6 * 482` checks (`SAindCheck`), by the same argument that makes `I` independent.
 -/
 import ShannonBounds.BaseC13Ports
 

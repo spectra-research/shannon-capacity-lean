@@ -7,7 +7,7 @@ Authors: Pjotr Buys, Sven Polak, Jeroen Zuiddam
 # `G3` really is `C11^(box 3)`
 
 `BaseC11.G3` is defined by a `Bool`-valued conflict test on base-11 codes, chosen so
-that the kernel can evaluate it.  This file exhibits the 11-cycle `Cyc11` explicitly
+that `native_decide` can evaluate it.  This file exhibits the 11-cycle `Cyc11` explicitly
 and proves that the test is exactly conflict in `C11`, coordinatewise, so that `G3`
 is the strong cube of the 11-cycle.
 -/

@@ -13,7 +13,7 @@ port is `p.1 + t` for one of the six representatives `p` and some `t` in `K`, an
 *both* endpoints of that port are the representative's endpoints shifted by the same `t`.
 
 Every structure field below is discharged from `port_descent` plus a six-entry table
-lookup.  Nothing here runs over 1014 ports.
+lookup.
 -/
 import ShannonBounds.BaseC13Sets
 
@@ -44,9 +44,7 @@ theorem portsCard : portsSet.card = 1014 := by
 
 /-! ### The endpoint maps
 
-Every side is `false`: the parent transversal is `P_0`, the canonical convention, so
-`eta` does not depend on which endpoint a strip rule calls the parent.  Here that is the
-definition rather than a property of the data, and `sidesCheck` below records it. -/
+`bside` is false for every listed port, as `sidesCheck` below records. -/
 
 def bside (_ : Code) : Bool := false
 

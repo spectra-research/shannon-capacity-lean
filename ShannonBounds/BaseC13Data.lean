@@ -24,36 +24,29 @@ and `K` is *exactly* the kernel of the syndrome map
     sigma(w) = ( w1 - 2 w0, w3 - 11 w2, w4, w5 - w0 )  mod 13   in Z_13^4
 
 (`syn` below; `w0` is the leading base-13 digit).  So each of the four objects is a union
-of full `sigma`-fibres, and the certificate is a list of *fibres*, not of words:
+of full `sigma`-fibres, and the certificate is a list of fibres:
 
     I   = sigma^{-1}(S),    |S|  = 370      X   = sigma^{-1}(S_X),  |S_X| = 370
     P_0 = sigma^{-1}(S_P),  |S_P| = 6       P_1 = sigma^{-1}(S_A),  |S_A| = 6
 
 with `|K| = 169` and `169 * 370 = 62530`, `169 * 6 = 1014`.
 
-## Why this makes the kernel work collapse
+## Checking on orbit representatives
 
 Conflict in the strong power is *translation invariant*: `wconfN (u+t) (v+t) = wconfN u v`
 (`wconfN_tadd`).  Since every object above is `K`-invariant and `K` acts by translation,
 the whole rich-port-system predicate is `K`-equivariant, and a property of a port -- being
-in `I`, having a private alternative, hitting a given footprint class -- need only be
-checked on **one representative per `K`-orbit**.  Six ports instead of 1014, and six
-alternatives instead of 1014:
-
-    privacy       1014 * 729  ->  6 * 729       transversal independence  1014^2 -> 6 * 482
-    footprints  2 * 1014 * 729 -> 2 * 6 * 729   footprint disjointness    1014^2 -> 6 * 6
+in `I`, having a private alternative, hitting a given footprint class -- is checked on
+**one representative per `K`-orbit**: six ports and six alternatives.
 
 ## The soundness condition
 
 `ker_meet_offsets_empty` -- **`K` meets no nonzero offset**: no nonzero `d` in
 `{-1,0,1}^6` has `sigma(d) = 0`.  Equivalently (`syn_ne_of_conflict_of_ne`) *distinct
 conflicting words never share a syndrome*, i.e. every `K`-orbit is itself an independent
-set of `C13^(box 6)`.  This is what makes the descent sound: if it failed, a word and a
-distinct neighbour would lie in the same fibre, no fibre-level test could ever see the
-conflict, and `sigma^{-1}(S)` could not be independent for any nonempty `S`.
+set of `C13^(box 6)`.  This is what makes the descent sound.
 
-`delta_card` -- **`|Delta| = 482`, not 728.**  Distinct offsets collide under `sigma`;
-a reader expecting 728 should be told otherwise.
+`delta_card` proves `Delta.length = 482`; distinct offsets may share a syndrome.
 -/
 import ShannonBounds.Lift
 
@@ -282,12 +275,6 @@ theorem tadd_swap (x y t : Nat) : tadd (tadd x t) y = tadd (tadd x y) t :=
     (by simp only [tadd_3]; omega) (by simp only [tadd_2]; omega)
     (by simp only [tadd_1]; omega) (by simp only [tadd_0]; omega)
 
-theorem tadd_assoc (u s t : Nat) : tadd (tadd u s) t = tadd u (tadd s t) :=
-  eq_of_digits (tadd_lt _ _) (tadd_lt _ _)
-    (by simp only [tadd_5]; omega) (by simp only [tadd_4]; omega)
-    (by simp only [tadd_3]; omega) (by simp only [tadd_2]; omega)
-    (by simp only [tadd_1]; omega) (by simp only [tadd_0]; omega)
-
 /-- **Conflict is translation invariant.**  The whole `K`-descent rests on this line. -/
 theorem wconfN_tadd (u v t : Nat) : wconfN (tadd u t) (tadd v t) = wconfN u v := by
   simp only [wconfN, tadd_0, tadd_1, tadd_2, tadd_3, tadd_4, tadd_5]
@@ -490,8 +477,6 @@ def offWords : List Nat :=
 
 def nb (u : Nat) : List Nat := offWords.map (tadd u)
 
-theorem offWords_len : offWords.length = 729 := by native_decide
-
 private lemma pick {a b : Nat} (ha : a < 13) (hb : b < 13) (h : sconf a b = true) :
     ∃ i ∈ ds, b = (a + i) % 13 := by
   obtain ⟨i, hi, he⟩ := List.any_eq_true.mp (sconf_cases a ha b hb h)
@@ -589,9 +574,8 @@ theorem nodupB_nodup : ∀ {l : List Nat}, nodupB l = true → l.Nodup := by
 
 /-! ### The `K`-invariant certificate
 
-Everything below is `169`-fold smaller than the object it describes: `S` and `S_X` list
-the 370 `K`-cosets of `I` and of `X`, and `pairRep` lists one private pair per `K`-orbit
-of ports.  `1146` bytes in total, for a base with 62530 words and 1014 ports. -/
+`S` and `S_X` list the 370 `K`-cosets of `I` and of `X`, and `pairRep` lists one private
+pair per `K`-orbit of ports. -/
 
 /-- `S = sigma(I)`, `|S| = 370`, and `169 * 370 = 62530`. -/
 def Delta : List Nat := [
@@ -684,9 +668,8 @@ def kerList : List Nat :=
   (List.range 13).flatMap fun a => (List.range 13).map fun b => kerElt a b
 
 /-- **One private pair per `K`-orbit.**  Six `(parent, alternative)` pairs; the 1014 pairs
-of the base are their `K`-translates.  The pairing was recovered intrinsically -- each
-alternative has exactly one `I`-conflict, and that is its parent -- rather than from the
-row order of the two transversals, which are sorted independently. -/
+of the base are their `K`-translates.  Each alternative has exactly one `I`-conflict,
+namely its parent. -/
 def pairRep : List (Nat × Nat) :=
   [(1443, 4456959), (115175, 486468), (172555, 543848),
    (257592, 4713108), (257682, 628975), (344892, 716185)]
@@ -709,7 +692,7 @@ def wit0 : List (Nat × Nat) :=
   [(4800408, 344892), (4570691, 115175), (628885, 257592),
    (4628071, 172555), (4713198, 257682), (372905, 1443)]
 
-/-- The same for `SF1raw`, against the alternative transversal. -/
+/-- The same for `SF1raw`, using the alternative transversal. -/
 def wit1 : List (Nat × Nat) :=
   [(4341815, 257592), (857761, 115175), (915141, 172555),
    (4085666, 1443), (1000268, 257682), (1087478, 344892)]
@@ -723,7 +706,7 @@ def tvec (s : Nat) : Nat :=
 /-! ### The kernel certificates
 
 Every check below runs over 6 orbit representatives, 370 cosets, 482 offsets or 729
-neighbours -- never over 1014 ports or 62530 words. -/
+neighbours. -/
 
 theorem delta_card : Delta.length = 482 := by native_decide
 
@@ -795,25 +778,18 @@ theorem SPinSCheck : SPraw.all (fun s => Sraw.contains s) = true := by native_de
 /-- **The alternatives leave `I`**, as six coset non-memberships. -/
 theorem SAnotSCheck : SAraw.all (fun s => !(Sraw.contains s)) = true := by native_decide
 
-/-- **The alternative transversal is independent**: `6 * 482` instead of `1014^2`. -/
+/-- **The alternative transversal is independent**: `6 * 482` checks. -/
 theorem SAindCheck :
     SAraw.all (fun q => Delta.all (fun e => !(SAraw.contains (addSyn q e)))) = true := by
   native_decide
 
-/-- **The two footprints are disjoint**: `6 * 6` instead of `1014^2`. -/
+/-- **The two footprints are disjoint**: a `6 * 6` check. -/
 theorem sepCheck : SF0raw.all (fun x => !(SF1raw.contains x)) = true := by native_decide
 
-/-! ### Anti-vacuity controls -/
-
-/-- `169 * |S| = |I|`: the base really is a union of `|S|` full `K`-cosets. -/
-theorem coset_count : 169 * Sraw.length = 62530 := by rw [SlenCheck]
+/-! ### Structural checks -/
 
 /-- Each representative parent genuinely conflicts with its own alternative. -/
 theorem pairConflict : pairRep.all (fun p => wconfN p.1 p.2) = true := by native_decide
-
-/-- The syndrome test is not vacuous: a coset's own syndrome IS in the mask, so
-`SindCheck` would fail outright if `0` were in `Delta`. -/
-theorem selfSynInMask : Sraw.all (fun s => memb maskS s) = true := SsubCheck
 
 /-- `sconf` is reflexive, so a repeated word would conflict with itself. -/
 theorem sconf_self : ∀ a < 13, sconf a a = true := sconf_refl

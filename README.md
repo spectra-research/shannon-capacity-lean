@@ -1,68 +1,75 @@
 # Lean-verified lower bounds for the Shannon capacity of odd cycles
 
-A Lean 4 formalisation of lower bounds on the Shannon capacity of odd cycles,
-each improving on the previously best known value.
+A Lean 4 formalisation of lower bounds on the Shannon capacity of the odd cycles
+`C₇, C₁₁, C₁₃, C₁₅, C₁₉, C₂₁, C₂₃`.
 
 [Pjotr Buys](https://pjotr5.github.io/) (Centrum Wiskunde & Informatica),
 [Sven Polak](https://sites.google.com/site/svenpolak/) (Tilburg University),
 [Jeroen Zuiddam](https://staff.fnwi.uva.nl/j.zuiddam/) (University of Amsterdam).
 
-Paper: [arXiv:2607.29681](https://arxiv.org/abs/2607.29681).
+Paper: [arXiv:2607.29681](https://arxiv.org/abs/2607.29681), which will be updated to match.
+The bounds proved here are stronger than those in its first version; see the paper for the
+method and for context.
 
 Our results build on methods of Gao ([arXiv:2607.27869](https://arxiv.org/abs/2607.27869))
 and of Itty, Rosin, Carstensen and Reichman ([arXiv:2607.21517](https://arxiv.org/abs/2607.21517)).
 
-The independent sets we use as the basis of our constructions are due to Baumert,
+The independent sets used as the basis of the constructions are due to Baumert,
 McEliece, Rodemich, Rumsey, Stanley and Taylor (1971); Codenotti, Gerace and Resta
 (2003); Polak and Schrijver
 ([arXiv:1808.07438](https://arxiv.org/abs/1808.07438)); and De Boer, Buys and Zuiddam
 ([arXiv:2404.16763](https://arxiv.org/abs/2404.16763)).  See the paper for more details.
 
-For `C15`, `C19`, `C21` and `C23` this repository contains improved product
-trees that will appear in the next arXiv version, so those four bounds are slightly
-stronger here than in the first version of the paper.
-
 We obtain the following bounds, formally stated in [`ShannonBounds/Main.lean`](ShannonBounds/Main.lean).
 
 | n | Θ(Cₙ) ≥ | p | digits |
 |---|---|---|---|
-| 7 | 3.258805369885465 | 200 | 103 |
-| 11 | 5.294502522149606 | 174 | 126 |
-| 13 | 6.302455083464942 | 432 | 346 |
-| 15 | 7.301600548493336 | 4000 | 3454 |
-| 19 | 9.357192717365020 | 16944 | 16456 |
-| 21 | 10.342510607602256 | 4832 | 4903 |
-| 23 | 11.328288402745310 | 2080 | 2193 |
+| 7 | 3.258827985920007 | 500 | 257 |
+| 11 | 5.295492315784620 | 207 | 150 |
+| 13 | 6.302926729310108 | 522 | 418 |
+| 15 | 7.301628695930103 | 3664 | 3164 |
+| 19 | 9.357200030000796 | 11856 | 11514 |
+| 21 | 10.347918137743866 | 4 | 5 |
+| 23 | 11.334557922754518 | 3040 | 3206 |
 
-Each row comes from an independent set of size `N` in `Cₙ^⊠p`, so we get `Θ(Cₙ) ≥ N^(1/p)`.
-The `digits` column is the number of decimal digits of `N`.
+Each row comes from an independent set of size `N` in `Cₙ^⊠p`, so `Θ(Cₙ) ≥ N^(1/p)`; the
+`digits` column is the number of decimal digits of `N`.  The decimals are truncated rather
+than rounded, so each is a genuine lower bound.
+
+Every bound is proved from Mathlib with no `sorry`; the certificates are checked by
+`native_decide`.
 
 ## Repository layout
-
-Below, `n` ranges over `7, 11, 13, 15, 19, 21, 23`.
 
 | | |
 |---|---|
 | `ShannonBounds/Main.lean` | the capacity bounds |
-| `ShannonBounds/Defs.lean` | definitions of Shannon capacity, strong product and strong power |
-| `ShannonBounds/Lift.lean` | the construction, and the iteration step it supports |
-| `ShannonBounds/Flatten.lean` | splitting a strong power into a strong product |
-| `ShannonBounds/Decimal.lean` | from the exact root to the value stated in `Main.lean` |
-| `ShannonBounds/BaseC{n}Data.lean` | the base independent sets |
-| `ShannonBounds/BaseC{n}.lean` | the base construction assembled from that data, for `C13` split over `BaseC13Sets.lean`, `BaseC13Ports.lean`, `BaseC13Priv.lean`, `BaseC13PIndep.lean` and `BaseC13Foot.lean` |
-| `ShannonBounds/CycleC{n}.lean` | identifies the graph used in the data files with `Cₙ^⊠m` |
-| `ShannonBounds/CanonC{n}.lean` | an extra check on the base data, for `n = 13, 15, 19, 21, 23` |
-| `ShannonBounds/IterC{n}.lean` | the product tree |
-| `ShannonBounds/CapC{n}.lean` | the bound on `Θ(Cₙ)` |
-| `ShannonBounds/C{n}.lean` | build target for `Cₙ` alone |
+| `ShannonBounds/Defs.lean` | Shannon capacity, strong product and strong power |
+| `ShannonBounds/BaseC{n}*.lean` | the base independent sets and the construction built from them |
+| `ShannonBounds/CycleC{n}.lean`, `CapC{n}.lean` | identify the graph used in the data files with a strong power of `cycleGraph n` |
+| `ShannonBounds/CosetC21.lean` | the `C21` union-of-cosets code, and the `C21` bound |
+| `ShannonBounds/CosetC23*.lean` | the `C23` code and the port system it carries |
+| `ShannonBounds/Layered.lean`, `Lift.lean`, `Flatten.lean`, `PortRealisation.lean`, `Reindex.lean` | the framework the certificates are expressed in |
+| `ShannonBounds/Substitutions.lean`, `TerminalCodes.lean` | the substitution tables and terminal codes the certificates are built from |
+| `ShannonBounds/CertC{n}.lean`, `CapCertC{n}.lean` | the certificates in the table above, and their capacity statements (`n != 21`) |
+| `ShannonBounds/Decimal.lean` | from an exact root to the truncated decimal |
 
 ## Building
 
 Lean 4.32.2 and the matching Mathlib, both pinned in `lean-toolchain` and `lakefile.toml`.
 
     lake exe cache get
-    lake build ShannonBounds.Main          # everything
-    lake build ShannonBounds.C13           # or one cycle at a time
+    lake build
 
-A clean build takes about 3 minutes on 16 cores or more, and about 4 minutes on 4 cores.
-At most 9 Lean processes run at once, together peaking at about 14 GB of memory.
+`lake build ShannonBounds.Main` builds the bounds and everything they depend on.
+
+After `lake exe cache get`, a clean build takes about three minutes on 32 cores.  At most
+eleven Lean processes run at once, together peaking at about 13 GB of memory, so a machine
+with fewer cores needs proportionally longer but no more memory.
+
+## History
+
+| | |
+|---|---|
+| 2026-08-02 23:40:22 +0200 | first release |
+| 2026-08-10 11:10:00 +0200 | update of bounds |

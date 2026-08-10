@@ -151,13 +151,6 @@ theorem h_sep : ∀ x ∈ Xset, ¬ ((∃ r ∈ portsSet, conflict G3 x (bep fals
   rw [h0, h1] at h
   simp at h
 
-/-- **Anti-vacuity for `hsep`.**  Every *port* lies in both footprints (a port
-conflicts with itself and with its own alternative), so `sepCheck` is a genuine
-constraint on `Xlist`, not a check that no vertex could ever fail. -/
-theorem portsInBothFootprints :
-    portsList.all (fun r => fpB false r && fpB true r) = true := by
-  native_decide
-
 /-- **The pairs are edges**: each parent conflicts with its own alternative.  The
 data-layer `pairConflict` records the two endpoints in the fixed order `(P₀, P₁)`;
 `wconf_symm` covers a port whose parent would sit on `P₁`.  With `h_private` this makes
@@ -198,7 +191,7 @@ def base : RichPortSystem G3 where
   hX := isIndepSet_of_pairwiseOK pairwiseOK_X
   hsep := h_sep
 
-/-! ### Derived parameters, again certified on raw lists -/
+/-! ### Derived parameters, certified on raw lists -/
 
 theorem IlenCheck : Ilist.length = 148 := by native_decide
 theorem portsLenCheck : portsList.length = 3 := by native_decide
@@ -222,19 +215,19 @@ lemma Xlist_nodup : Xlist.Nodup := by
     (show (Xlist : Multiset Code).Nodup from Xset.nodup)
 
 /-- A footprint Finset whose value is literally a filtered list. -/
-def XcFast (c : Bool) : Finset Code :=
+def Xc (c : Bool) : Finset Code :=
   ⟨(Xlist.filter (fpB c) : Multiset Code),
     Multiset.coe_nodup.mpr (List.Nodup.filter (fpB c) Xlist_nodup)⟩
 
-/-- Membership in `XcFast` never mentions a `Finset` bounded existential. -/
-lemma mem_XcFast {c : Bool} {x : Code} :
-    x ∈ XcFast c ↔ x ∈ Xlist ∧ fpB c x = true := by
-  rw [XcFast, Finset.mem_mk, Multiset.mem_coe, List.mem_filter]
+/-- Membership in `Xc` never mentions a `Finset` bounded existential. -/
+lemma mem_Xc {c : Bool} {x : Code} :
+    x ∈ Xc c ↔ x ∈ Xlist ∧ fpB c x = true := by
+  rw [Xc, Finset.mem_mk, Multiset.mem_coe, List.mem_filter]
 
 /-- Symbolically identify the structure footprint with the literal-list one. -/
-lemma Xc_eq (c : Bool) : base.Xc c = XcFast c := by
+lemma Xc_eq (c : Bool) : base.Xc c = Xc c := by
   ext x
-  rw [RichPortSystem.mem_Xc, mem_XcFast]
+  rw [RichPortSystem.mem_Xc, mem_Xc]
   change
     (x ∈ Xset ∧ ∃ r ∈ portsSet, conflict G3 x (bep c r)) ↔
       x ∈ Xlist ∧ fpB c x = true

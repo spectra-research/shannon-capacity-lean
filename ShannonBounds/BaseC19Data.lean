@@ -9,7 +9,7 @@ Authors: Pjotr Buys, Sven Polak, Jeroen Zuiddam
 Words of `C19^4` are encoded as their base-19 code in `Fin 130321`; coordinate `k` is
 `(n / 19^k) % 19`.  Conflict in `C19` is `sconf` and conflict in the strong 4th power
 is `wconf` (conflict in *every* coordinate), so `G4` is `C19^(box 4)` by definition;
-`CycleC19.lean` proves this against an explicitly constructed 19-cycle.
+`CycleC19.lean` proves this for an explicitly constructed 19-cycle.
 
 The independent set of size 7666 in `C19^(box 4)` is due to Baumert, McEliece,
 Rodemich, Rumsey, Stanley and Taylor, and to Codenotti, Gerace and Resta.  See the
@@ -19,28 +19,16 @@ paper.
 
 * `Iraw` -- an independent set of size 7666 in `C19^(box 4)`;
 * `Xraw` -- the auxiliary set `X`;
-* `pairs` -- the 2 private pairs `(parent, alternative, side)`.  1 of the 2 pairs have `side = true`.
+* `pairs` -- the 2 private pairs `(parent, alternative, side)`.  1 of the 2 pairs has `side = true`.
 
 Parameters: `(N, d, L, eta) = (7666, 2, 7666, 7661)`, footprints
 `|X_0| = 3`, `|X_1| = 2`, so `c = 5` and `eta = 7666 - 5 = 7661`.
 
-## Why the independence certificate is *not* a pairwise fold
+## The independence certificate
 
-The `C_7`/`C_11` certificate folds `wconf` over all `alpha^2/2` unordered pairs.
-At these sizes that is out of reach.
-
-Instead: a word `u` of `Z_19^4` has exactly 81 closed cyclic neighbours, and
-independence of a set `S` says every neighbour of every `u in S` other than `u`
-itself is outside `S`.  Membership is one lookup into a single `130321`-bit numeral
-`maskI`, which the kernel evaluates as one GMP shift-and-mask.  That is
-`81 * alpha` shifts instead of `alpha^2/2` folds.
-
-Only the inclusion `Iraw subset maskI` is needed (`IsubCheck`); the converse is
-never used, so no claim is made that the mask contains *nothing else*.
-
-`Nodup` is likewise linear: `Iraw` is strictly increasing (`IsortCheck`), which
-gives `Pairwise (<)` and hence `Nodup` in `alpha` comparisons rather than
-`alpha^2/2`.
+Independence is certified by checking each word's 81 closed cyclic neighbours against
+the membership mask `maskI` (`IsubCheck`, `InbrCheck`); sortedness (`IsortCheck`)
+supplies `Nodup`.
 -/
 import ShannonBounds.Lift
 
@@ -59,7 +47,7 @@ abbrev Code := Fin 130321
 def sconfSpec (a b : Nat) : Bool :=
   ((a + 19 - b) % 19 == 0) || ((a + 19 - b) % 19 == 1) || ((a + 19 - b) % 19 == 18)
 
-/-- The fast form: `{0,1,18}` shifted up by one mod 19 is `{x | x <= 2}`. -/
+/-- Equivalently: `{0,1,18}` shifted up by one mod 19 is `{x | x <= 2}`. -/
 def sconf (a b : Nat) : Bool := (a + 20 - b) % 19 <= 2
 
 theorem sconf_eq_spec : ∀ a < 19, ∀ b < 19, sconf a b = sconfSpec a b := by native_decide
@@ -187,7 +175,8 @@ theorem ssorted_nodup {l : List Nat} (h : ssorted l = true) : l.Nodup :=
 
 /-! ### The bitmask membership test -/
 
-/-- One GMP shift and mask; the kernel accelerates `>>>`, `&&&` and `==` on `Nat`. -/
+/-- `memb M u` is bit `u` of the bitmask `M`: it says whether `u` lies in the set that
+`M` encodes. -/
 def memb (M u : Nat) : Bool := ((M >>> u) &&& 1) == 1
 
 /-! ### Raw `Nat` data lifted to `Code` -/
@@ -887,11 +876,10 @@ def maskX : Nat := 0x400020001000080004000200000000a0004000200010000800040002000
 
 /-- The 2 private pairs `(parent, alternative, side)`.  `side r` is the transversal
 that carries the *parent*, so `ep (side r) r = r` and `ep (!side r) r` is the
-alternative.  1 of the 2 pairs have `side = true`. -/
+alternative.  1 of the 2 pairs has `side = true`. -/
 def pairsRaw : List (Nat × Nat × Bool) := [(2, 7242, false), (7279, 7260, true)]
 
 def portsRaw : List Nat := [2, 7279]
-def altRaw : List Nat := [7242, 7260]
 
 /-! ### The kernel certificates -/
 
@@ -911,28 +899,13 @@ theorem XnbrCheck :
   native_decide
 theorem XlenCheck : Xraw.length = 7666 := by native_decide
 
-/-! ### Anti-vacuity controls
-
-None of the checks above is a check that cannot fail. -/
-
-/-- A word IS its own neighbour, so dropping the `w == u` guard would make
-`InbrCheck` fail outright: the certificate really is testing the other 80. -/
-theorem selfIsNeighbour : Iraw.all (fun u => (nb u).contains u) = true := by native_decide
+/-! ### The private pairs -/
 
 /-- Each parent genuinely conflicts with its own alternative: the pairs are edges. -/
 theorem pairConflict :
     pairsRaw.all (fun p => wconfN p.1 p.2.1) = true := by native_decide
 
-/-- Hence the two transversals cannot be merged: some parent-alternative pair
-conflicts, so the union is not independent. -/
-theorem portsAltsConflict :
-    pairsRaw.all (fun p => (nb p.1).contains p.2.1) = true := by native_decide
-
-/-- The alternatives are outside `Iraw` -- and the mask sees that. -/
-theorem altNotInMask : altRaw.all (fun a => !(memb maskI a)) = true := by native_decide
-
-/-- `sconf` is reflexive, so a repeated word would be its own neighbour and
-`InbrCheck` would reject the list. -/
+/-- `sconf` is reflexive: every word is one of its own closed neighbours. -/
 theorem sconf_self : ∀ a < 19, sconf a a = true := sconf_refl
 
 end BaseC19

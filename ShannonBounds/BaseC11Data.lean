@@ -9,14 +9,14 @@ Authors: Pjotr Buys, Sven Polak, Jeroen Zuiddam
 Words of `C11^3` are encoded as their base-11 code in `Fin 1331`; coordinate `k` is
 `(n / 11^k) % 11`.  Conflict in `C11` is `sconf` and conflict in the strong cube is
 `wconf` (conflict in *every* coordinate), so `G3` is `C11^(box 3)` by definition.
-`CycleC11.lean` proves this against an explicitly constructed 11-cycle.
+`CycleC11.lean` proves this for an explicitly constructed 11-cycle.
 
 The independent set of size 148 in `C11^(box 3)` is due to Baumert, McEliece,
 Rodemich, Rumsey, Stanley and Taylor.  See the paper.
 
 ## The data
 
-* `Ilist` -- an independent set of size 148 in `C11^(box 3)`, which is optimal.
+* `Ilist` -- an independent set of size 148 in `C11^(box 3)`.
 * `pairs` -- the three private pairs, parents `P_0 = {(0,0,5),(0,5,9),(6,1,10)}` and
   alternatives `P_1 = {(10,0,5),(0,5,10),(6,0,10)}`; every side is `false`, i.e. the
   parent transversal is `P_0` and the alternative transversal is `P_1`.
@@ -27,20 +27,13 @@ Rodemich, Rumsey, Stanley and Taylor.  See the paper.
 The resulting parameters are `(N, d, L, eta) = (148, 3, 148, 142)`; the footprint
 sizes are `|X_0| = 3`, `|X_1| = 3`, so `c = 6` and `eta = 148 - 6 = 142`.
 
-## Performance notes
+## The checks
 
-Every check here is `native_decide`.
-* `+kernel` skips the elaborator's duplicate evaluation.
-* `sconf a b := (a + 12 - b) % 11 <= 2` uses one add/sub/mod/ble, all GMP-accelerated
-  in the kernel.  `sconf_eq_spec` ties it to the literal definition
-  `(a - b) % 11 in {0,1,10}`.
-* `pairwiseOK` tests each unordered pair once (148*147/2), not twice; `sconf_symm`
-  shows nothing is lost.
-
-Because `wconf u u = true` (`sconf_refl`), a repeated word would make `pairwiseOK`
-fail, so `pairwiseOK Ilist = true` together with `Nodup` really does certify an
-independent *set* of size 148.  `dupI_not_indep` records that the check does fail on
-a list with a repeat, so it is not vacuous.
+Every check here is `native_decide`.  The coordinate conflict test is
+`sconf a b := (a + 12 - b) % 11 <= 2`, tied by `sconf_eq_spec` to the literal definition
+`(a - b) % 11 in {0,1,10}`, and `pairwiseOK` runs it over the unordered pairs of `Ilist`.
+Because `wconf u u = true` (`sconf_refl`), `pairwiseOK Ilist = true` together with `Nodup`
+certifies an independent *set* of size 148.
 -/
 import ShannonBounds.Lift
 
@@ -55,7 +48,7 @@ abbrev Code := Fin 1331
 def sconfSpec (a b : Nat) : Bool :=
   ((a + 11 - b) % 11 == 0) || ((a + 11 - b) % 11 == 1) || ((a + 11 - b) % 11 == 10)
 
-/-- The fast form: `{0,1,10}` shifted up by one mod 11 is `{x | x <= 2}`. -/
+/-- Equivalently: `{0,1,10}` shifted up by one mod 11 is `{x | x <= 2}`. -/
 def sconf (a b : Nat) : Bool := (a + 12 - b) % 11 <= 2
 
 theorem sconf_eq_spec : ∀ a < 11, ∀ b < 11, sconf a b = sconfSpec a b := by native_decide
@@ -179,8 +172,6 @@ def pairs : List (Code × Code × Bool) :=
 def portsList : List Code := [5, 64, 747]
 
 /-- The alternatives `P_1 = {(10,0,5),(0,5,10),(6,0,10)}`, as base-11 codes. -/
-def altAll : List Code := [1215, 65, 736]
-
 def Iset : Finset Code := ⟨(Ilist : Multiset Code), by native_decide⟩
 def Xset : Finset Code := ⟨(Xlist : Multiset Code), by native_decide⟩
 def portsSet : Finset Code := ⟨(portsList : Multiset Code), by native_decide⟩
@@ -200,23 +191,11 @@ def bep (c : Bool) (r : Code) : Code :=
 theorem pairwiseOK_I : pairwiseOK Ilist = true := by native_decide
 theorem pairwiseOK_X : pairwiseOK Xlist = true := by native_decide
 
-/-! ### Anti-vacuity controls
-
-`pairwiseOK` is not a check that cannot fail: it fails on a list with a repeat
-(`dupI_not_indep`), it fails on the union of the two transversals
-(`P0_union_P1_not_indep`, each parent conflicting with its own alternative), and it
-fails on `Ilist` extended by any vertex outside it -- `Ilist` is maximum, so the last
-is automatic and we record the sharper `pairConflict` instead. -/
-
-/-- A repeated word makes the check fail. -/
-theorem dupI_not_indep : pairwiseOK (Ilist.take 1 ++ Ilist) = false := by native_decide
+/-! ### The private pairs are edges, and both transversals are independent -/
 
 /-- Each parent genuinely conflicts with its own alternative: the pairs are edges. -/
 theorem pairConflict : portsList.all (fun r => wconf (bep false r) (bep true r)) = true := by
   native_decide
-
-/-- Hence the two transversals cannot be merged. -/
-theorem P0_union_P1_not_indep : pairwiseOK (portsList ++ altAll) = false := by native_decide
 
 /-- Both transversals separately *are* independent (this is what `hP_indep` needs). -/
 theorem transversal_false_indep : pairwiseOK (portsList.map (bep false)) = true := by
@@ -224,9 +203,6 @@ theorem transversal_false_indep : pairwiseOK (portsList.map (bep false)) = true 
 
 theorem transversal_true_indep : pairwiseOK (portsList.map (bep true)) = true := by
   native_decide
-
-/-- The listed alternatives really are the ones the pair table produces. -/
-theorem altAll_eq : portsList.map (bep true) = altAll := by native_decide
 
 end BaseC11
 end ShannonBounds

@@ -14,7 +14,7 @@ import Mathlib.Tactic.Linarith
 /-!
 # The strong product, the strong power, and the Shannon capacity
 
-These are the definitions the capacity bounds are stated against.
+These are the definitions the capacity bounds use.
 
 `shannonCapacity G` is `⨆ n, α(G^⊠(n+1))^(1/(n+1))`, the usual supremum, and
 `shannonCapacity_ge_root` is the bound that turns one independent set in one

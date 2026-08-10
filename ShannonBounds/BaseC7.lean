@@ -151,9 +151,9 @@ theorem h_sep : ∀ x ∈ Xset, ¬ ((∃ r ∈ portsSet, conflict G5 x (bep fals
   rw [h0, h1] at h
   simp at h
 
-/-- **The pairs are edges**: each parent conflicts with its own alternative.  This is
-exactly the data-layer `pairConflict`, moved from the `Bool` fold to the structure's
-`Prop`.  With `h_private` it makes `N[alt r] ∩ I = {r}` an equality. -/
+/-- **The pairs are edges**: each parent conflicts with its own alternative.  This is the
+`Prop` form of the data-layer `Bool` check `pairConflict`.  With `h_private` it makes
+`N[alt r] ∩ I = {r}` an equality. -/
 theorem h_ep_conflict : ∀ r ∈ portsSet, conflict G5 r (bep (!bside r) r) := by
   intro r hr
   have hb : wconf (bep (bside r) r) (bep (!bside r) r) = true := by
@@ -181,23 +181,7 @@ def base : RichPortSystem G5 where
   hX := isIndepSet_of_pairwiseOK pairwiseOK_X
   hsep := h_sep
 
-/-! ### The pairs are genuine edges
-
-`hprivate` bounds the alternative's `I`-conflicts *above* by one.  `hep_conflict`
-bounds them *below* by one.  Together: exactly one, and it is the parent. -/
-
-/-- Every port conflicts with its own alternative.  Now a structure field. -/
-theorem base_pair_conflict : ∀ r ∈ base.ports, conflict G5 r (base.alt r) :=
-  base.hep_conflict
-
-/-- **The alternative of a port conflicts with exactly one word of `I`, its parent.**
-The forward direction is the structure's `hprivate`; the backward direction is
-`base_pair_conflict`. -/
-theorem base_alt_conflict_iff : ∀ r ∈ base.ports, ∀ w ∈ base.I,
-    (conflict G5 (base.alt r) w ↔ w = r) := fun r hr _w hw =>
-  base.conflict_ep_iff hr (!base.side r) hw
-
-/-! ### Derived parameters, again certified on raw lists -/
+/-! ### Derived parameters, certified on raw lists -/
 
 theorem IlenCheck : Ilist.length = 367 := by native_decide
 theorem portsLenCheck : portsList.length = 8 := by native_decide
@@ -221,19 +205,19 @@ lemma Xlist_nodup : Xlist.Nodup := by
     (show (Xlist : Multiset Code).Nodup from Xset.nodup)
 
 /-- A footprint Finset whose value is literally a filtered list. -/
-def XcFast (c : Bool) : Finset Code :=
+def Xc (c : Bool) : Finset Code :=
   ⟨(Xlist.filter (fpB c) : Multiset Code),
     Multiset.coe_nodup.mpr (List.Nodup.filter (fpB c) Xlist_nodup)⟩
 
-/-- Membership in `XcFast` never mentions a `Finset` bounded existential. -/
-lemma mem_XcFast {c : Bool} {x : Code} :
-    x ∈ XcFast c ↔ x ∈ Xlist ∧ fpB c x = true := by
-  rw [XcFast, Finset.mem_mk, Multiset.mem_coe, List.mem_filter]
+/-- Membership in `Xc` never mentions a `Finset` bounded existential. -/
+lemma mem_Xc {c : Bool} {x : Code} :
+    x ∈ Xc c ↔ x ∈ Xlist ∧ fpB c x = true := by
+  rw [Xc, Finset.mem_mk, Multiset.mem_coe, List.mem_filter]
 
 /-- Symbolically identify the structure footprint with the literal-list one. -/
-lemma Xc_eq (c : Bool) : base.Xc c = XcFast c := by
+lemma Xc_eq (c : Bool) : base.Xc c = Xc c := by
   ext x
-  rw [RichPortSystem.mem_Xc, mem_XcFast]
+  rw [RichPortSystem.mem_Xc, mem_Xc]
   change
     (x ∈ Xset ∧ ∃ r ∈ portsSet, conflict G5 x (bep c r)) ↔
       x ∈ Xlist ∧ fpB c x = true

@@ -6,28 +6,13 @@ Authors: Pjotr Buys, Sven Polak, Jeroen Zuiddam
 /-
 # Rich port systems and the combined-inheritance lift
 
-## Why the naive definitions fail
-
-*First* naive version: an independent set `I`, ports `⊆ I` with private alternatives
-`alt r ∉ I`, an auxiliary independent `X`, and a `neutral ⊆ X`.  Not enough: in `C₇`
-take `I = {0,2,4}`, one port `r = 0` with alternative `6`, and `X = {6}`; all axioms
-hold with `(N,d,L,η) = (3,1,1,0)` but the predicted lift size `6` is not attained.
-
-*Second* naive version: add the separation axiom,
-but hard-wire the two endpoint transversals to be `P₀ = ports` (the parents) and
-`P₁ = alt '' ports` (the alternatives).  **Also not enough**, and this one is not a
-toy failure — it rejects the real data.  For the Polak–Schrijver system at `C₇^⊠5`
-the eight alternatives are *not* pairwise non-confusable (pairs `0~1`, `2~6`, `3~5`
-conflict), so `P₁` is not independent.
-
 ## The definition used here
 
 The transversals are genuinely free: `ep c r` is the endpoint of the pair `r` on
 transversal `c : Bool`, and `side r` records which transversal carries the *parent*.
 So `ep (side r) r = r ∈ I` and `alt r := ep (!side r) r ∉ I`, but which of the two
 labels `0`/`1` gets the parent varies from pair to pair.  Both transversals must be
-independent (`hP_indep`).  For `C₇^⊠5` the working side vector is
-`[1,0,0,0,0,1,1,0]`, i.e. mask `0x61`.
+independent (`hP_indep`).
 
 The *footprint classes* `Xc c` are the words of `X` conflicting with some `P c`
 endpoint; `hsep` says the two footprints are disjoint, and
@@ -36,23 +21,17 @@ endpoint; `hsep` says the two footprints are disjoint, and
 ## Privacy is a set equality, in both directions
 
 The paper asks of a valid tuple that `N[ep c r] ∩ I = {s}` for both endpoints `c`.
-`hprivate` alone gives only the inclusion `⊆`: it says nothing forces the alternative to
-conflict with its own parent, so the edgeless graph with `I = ports = {r}` and an isolated
-"alternative" would satisfy every other axiom while `N[alt r] ∩ I = ∅`.  `hep_conflict`
-supplies the reverse inclusion, and `RichPortSystem.conflict_ep_iff` states the resulting
-equality.  So the structure is now exactly the paper's notion of a valid tuple, and
-`lift_closure` is literally the paper's closure theorem.
+Together, `hprivate` and `hep_conflict` imply the required neighbourhood equality, and
+`RichPortSystem.conflict_ep_iff` states it.  So the structure is exactly the paper's
+notion of a valid tuple, and `lift_closure` is literally the paper's closure theorem.
 
-## The strip rule is derived, not chosen — and it has three cases
+## The strip rule has three cases
 
 `cls x` is `some c` when `x ∈ Xc c` and `none` when `x` is neutral.  The horizontal
-strip at a `T`-pair `r` uses `T.epO (S.cls x) r`, i.e. the `P c` endpoint for a
-class-`c` word and **the parent** for a neutral word; the vertical strip uses the
-**opposite** endpoint, `S.epO ((T.cls y).map not) t`.
-
-The neutral case must be the parent, not "the `P₀` endpoint": otherwise the lifted
-parent `(x, r)` would not lie in the lifted set, and privacy of the lifted
-alternative would need cross-transversal non-confusability, which is false here.
+strip at a `T`-pair `r` uses `T.epO (S.cls x) r`: the `P false` endpoint on the `false`
+footprint, the `P true` endpoint on the `true` footprint, and **the parent** for a
+neutral word.  The vertical strip uses the **opposite** endpoint,
+`S.epO ((T.cls y).map not) t`.
 
 ## Main results
 
@@ -481,7 +460,7 @@ lemma not_conflict_vstrip_vstrip (S : RichPortSystem G₁) (T : RichPortSystem G
   · right
     exact not_conflict_of_indep T.hX hpX hqX h2
 
-/-- **The crux, now a theorem.**  A horizontal and a vertical strip word are never
+/-- **The crux.**  A horizontal and a vertical strip word are never
 confusable: the class of `x` fixes the side used in coordinate 2, the class of `y`
 fixes the *opposite* side in coordinate 1, and the two demands contradict. -/
 lemma not_conflict_hstrip_vstrip (S : RichPortSystem G₁) (T : RichPortSystem G₂)
